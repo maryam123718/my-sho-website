@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Daraz Style Shop</title>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js"></script>
+
+  <style>
+    body{
+      margin:0;
+      font-family:Arial;
+      background:#f2f2f2;
+    }
+
+    .navbar{
+      background:#f85606;
+      color:white;
+      padding:15px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .navbar input{
+      width:250px;
+      padding:8px;
+      border:none;
+      border-radius:5px;
+    }
+
+    .navbar button{
+      background:white;
+      color:#f85606;
+      border:none;
+      padding:8px;
+      margin-left:5px;
+      cursor:pointer;
+      border-radius:5px;
+      font-weight:bold;
+    }
+
+    .banner{
+      background:linear-gradient(90deg,#f85606,#ff7b2c);
+      color:white;
+      padding:40px;
+      text-align:center;
+      font-size:22px;
+      font-weight:bold;
+    }
+
+    .products{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:15px;
+      padding:20px;
+    }
+
+    .card{
+      background:white;
+      padding:10px;
+      border-radius:10px;
+      box-shadow:0 0 10px rgba(0,0,0,0.1);
+      text-align:center;
+    }
+
+    .card img{
+      width:100%;
+      height:150px;
+      object-fit:cover;
+      border-radius:10px;
+    }
+
+    .card button{
+      background:#f85606;
+      color:white;
+      border:none;
+      padding:10px;
+      width:100%;
+      margin-top:5px;
+      cursor:pointer;
+      border-radius:5px;
+    }
+
+    .badge{
+      background:black;
+      color:white;
+      padding:3px 8px;
+      border-radius:50%;
+      font-size:12px;
+      margin-left:5px;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+
+  <h3>My Shop 🛍️</h3>
+
+  <input type="text" id="search" placeholder="Search products..." onkeyup="searchProduct()">
+
+  <div>
+    <button onclick="goCart()">Cart 🛒 <span id="cartCount" class="badge">0</span></button>
+    <button onclick="goCheckout()">Checkout 🧾</button>
+  </div>
+
+</div>
+
+<!-- BANNER -->
+<div class="banner">
+  🔥 Best Deals Everyday | Shop Now 🔥
+</div>
+
+<!-- PRODUCTS -->
+<div class="products" id="productList">
+  <h3 style="text-align:center;color:gray;">Loading...</h3>
+</div>
+
+<script>
+
+// 🔥 FIREBASE
+const firebaseConfig = {
+  databaseURL: "https://y-shop-531d2-default-rtdb.asia-southeast1.firebasedatabase.app/"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let allProducts = [];
+
+// 📦 SHOW PRODUCTS
+function showProducts(list){
+
+  let box = document.getElementById("productList");
+  box.innerHTML="";
+
+  list.forEach(p=>{
+
+    box.innerHTML += `
+      <div class="card">
+        <img src="${p.img}">
+        <h4>${p.name}</h4>
+        <p>Rs ${p.price}</p>
+
+        <button onclick="addToCart('${p.name}',${p.price})">Add to Cart</button>
+        <button onclick="order('${p.name}',${p.price})">Buy Now</button>
+      </div>
+    `;
+  });
+}
+
+// ☁️ LOAD PRODUCTS
+db.ref("products").on("value",(snapshot)=>{
+
+  let data = snapshot.val();
+  allProducts = [];
+
+  if(data){
+    for(let key in data){
+      allProducts.push(data[key]);
+    }
+  }
+
+  showProducts(allProducts);
+  updateCartCount();
+
+});
+
+// 🔍 SEARCH
+function searchProduct(){
+
+  let value = document.getElementById("search").value.toLowerCase();
+
+  let filtered = allProducts.filter(p =>
+    p.name.toLowerCase().includes(value)
+  );
+
+  showProducts(filtered);
+}
+
+// 🛒 ADD TO CART
+function addToCart(name,price){
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  cart.push({name,price});
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  updateCartCount();
+
+  alert("Added 🛒");
+}
+
+// 🧮 CART COUNT
+function updateCartCount(){
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  document.getElementById("cartCount").innerText = cart.length;
+}
+
+updateCartCount();
+
+// 🧾 CHECKOUT
+function goCheckout(){
+  window.location.href="checkout.html";
+}
+
+// 🛒 CART
+function goCart(){
+  window.location.href="cart.html";
+}
+
+// 💰 WHATSAPP ORDER
+function order(name,price){
+
+  let number="923001234567";
+
+  let msg="Order: "+name+" | Price: "+price;
+
+  window.open("https://wa.me/"+number+"?text="+encodeURIComponent(msg));
+}
+
+</script>
+
+</body>
+</html>
